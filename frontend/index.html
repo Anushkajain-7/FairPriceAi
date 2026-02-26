@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FairPrice AI | Real Estate Valuation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Form -->
+        <aside class="glass-panel sidebar">
+            <header>
+                <div class="logo">FairPrice<span class="accent">AI</span></div>
+                <p class="subtitle">Data-driven real estate valuation.</p>
+            </header>
+
+            <form id="prediction-form">
+                <div class="form-group" style="position: relative;">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" placeholder="Type neighborhood, city, or state..."
+                        required autocomplete="off">
+                    <input type="hidden" id="geo_lat" name="latitude">
+                    <input type="hidden" id="geo_lon" name="longitude">
+                    <input type="hidden" id="geo_pop" name="population">
+                    <div id="location_suggestions" class="autocomplete-dropdown hide">
+                        <!-- Suggestions injected by JS -->
+                    </div>
+                    <div class="helper-text"
+                        style="font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
+                        Trained on 75,000+ properties across <strong>13 Target Regions</strong> (Bengaluru, Hyderabad,
+                        Pune, Chennai, Delhi/NCR, Mumbai, Kolkata, Kochi, Ahmedabad, Chandigarh, Coimbatore,
+                        Bhubaneswar) and <strong>750+ localized towns</strong>.
+                    </div>
+                </div>
+
+                <div class="row-group">
+                    <div class="form-group">
+                        <label for="area_sqft">Area (sq.ft)</label>
+                        <input type="number" id="area_sqft" name="area_sqft" min="300" max="5000" placeholder="1500"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bhk">BHK</label>
+                        <input type="number" id="bhk" name="bhk" min="1" max="10" placeholder="2" required>
+                    </div>
+                </div>
+
+                <div class="row-group">
+                    <div class="form-group">
+                        <label for="floor_num">Floor No.</label>
+                        <input type="number" id="floor_num" name="floor_num" min="0" placeholder="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="age_years">Age (Years)</label>
+                        <input type="number" id="age_years" name="age_years" min="0" placeholder="2" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="furnishing">Furnishing</label>
+                    <select id="furnishing" name="furnishing" required>
+                        <option value="Unfurnished">Unfurnished</option>
+                        <option value="Semi-Furnished">Semi-Furnished</option>
+                        <option value="Fully-Furnished">Fully-Furnished</option>
+                    </select>
+                </div>
+
+                <div class="amenities-group">
+                    <label>Amenities</label>
+                    <div class="checkbox-container">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="has_parking" name="has_parking" value="1" checked>
+                            <span class="custom-checkbox"></span>Parking
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="has_gym" name="has_gym" value="1">
+                            <span class="custom-checkbox"></span>Gym
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="has_pool" name="has_pool" value="1">
+                            <span class="custom-checkbox"></span>Pool
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="has_power_backup" name="has_power_backup" value="1" checked>
+                            <span class="custom-checkbox"></span>Power Backup
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="has_security" name="has_security" value="1" checked>
+                            <span class="custom-checkbox"></span>Security
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="has_lift" name="has_lift" value="1">
+                            <span class="custom-checkbox"></span>Lift
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="has_balcony" name="has_balcony" value="1" checked>
+                            <span class="custom-checkbox"></span>Balcony
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-btn" id="predict-btn">
+                    <span>Calculate Valuation</span>
+                    <div class="spinner hide" id="btn-spinner"></div>
+                </button>
+            </form>
+        </aside>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard hide-content" id="dashboard">
+            <div class="hero-stats">
+                <div class="stat-card primary glass-panel">
+                    <h3>Estimated Fair Price</h3>
+                    <div class="value" id="est-price">--</div>
+                    <div class="error-band" id="price-band">--</div>
+                </div>
+                <div class="stat-card secondary glass-panel">
+                    <h3>Estimated Monthly Rent</h3>
+                    <div class="value" id="est-rent">--</div>
+                    <div class="error-band" id="rent-band">--</div>
+                </div>
+            </div>
+
+            <div class="comparables-section">
+                <h2>Comparable Market Listings</h2>
+                <p class="section-desc">These are actual properties driving this valuation model.</p>
+                <div class="comparables-grid" id="comparables-grid">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+
+            <div class="model-info-panel glass-panel">
+                <div class="model-detail">
+                    <span class="label">AI Model Used:</span>
+                    <span class="val" id="model-name">--</span>
+                </div>
+                <div class="model-detail">
+                    <span class="label">Prediction Accuracy:</span>
+                    <span class="val accuracy-high" id="model-accuracy">--</span>
+                </div>
+                <div class="rationale">
+                    <strong>Fair Price Rationale:</strong> Our AI ensures fair pricing by eliminating human bias. The
+                    estimate is calculated by analyzing <span id="rationale-comps-count">4</span> identical or directly
+                    comparable market listings in your selected area.
+                </div>
+            </div>
+        </main>
+
+        <!-- Empty State -->
+        <main class="empty-state" id="empty-state">
+            <div class="empty-glass-panel">
+                <div class="pulse-icon">🏢</div>
+                <h2>Awaiting Data</h2>
+                <p>Fill out the property details on the left to see our AI-driven fair price estimate and comparable
+                    actual listings.</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
